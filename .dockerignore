@@ -1,0 +1,10 @@
+**
+!app.py
+!usage.py
+!requirements.txt
+!static/
+static/*
+!static/index.html
+!static/app.js
+!static/app.css
+!static/tokens.css

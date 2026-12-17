@@ -1,0 +1,18 @@
+# Конвертер LoRA safetensors -> GGUF для llama.cpp.
+# Запускается пультом как временный контейнер:
+#   python /opt/llama.cpp/convert_lora_to_gguf.py --outfile /models/loras/name.gguf ... /models/loras_src/job
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /opt/llama.cpp
+
+WORKDIR /opt/llama.cpp
+RUN pip install --no-cache-dir -r requirements/requirements-convert_lora_to_gguf.txt
+
+ENTRYPOINT ["python", "/opt/llama.cpp/convert_lora_to_gguf.py"]

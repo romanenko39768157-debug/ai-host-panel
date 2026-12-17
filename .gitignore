@@ -1,0 +1,17 @@
+data/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.log
+*.pem
+*.key
+*.bak*
+__pycache__/
+.venv/
+*.py[cod]
+.hf-token
+secrets/
+models/
+.lab/
+compose.yaml

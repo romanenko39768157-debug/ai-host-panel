@@ -1,0 +1,21 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate frontend and deployment example
+        run: |
+          node --check static/app.js
+          docker compose -f compose.example.yaml config --quiet
+      - name: CPU inference and restart test
+        run: sh scripts/check.sh
+      - name: Remove disposable stack
+        if: always()
+        run: docker compose -p ai-panel-lab -f compose.cpu.yaml down -v

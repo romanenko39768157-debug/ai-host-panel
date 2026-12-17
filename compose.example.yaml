@@ -1,0 +1,54 @@
+# Пульт AI-host: управление llama.cpp-router, скачивание моделей, ключи и /v1-прокси.
+# UI/API: http://127.0.0.1:8010 (наружу — через tailscale serve).
+services:
+  panel:
+    build: .
+    image: ai-host/panel:local
+    container_name: ai-panel
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:8010:8000"
+    environment:
+      PANEL_DATA: /data
+      MODELS_INI: /config/models.ini
+      MODELS_ROOT: /models
+      LLM_ROUTER_URL: http://llm:8080
+      LLM_CONTAINER: llm
+      API_KEY_FILE: /secrets/api-keys
+      HF_TOKEN_FILE: /secrets/hf-token
+      PANEL_PUBLIC_URL: ${PANEL_PUBLIC_URL:-}
+      PANEL_CHAT_URL: ${PANEL_CHAT_URL:-}
+      STRATA_CONTAINER: strata
+      STRATA_URL: http://strata:8080
+      STRATA_KEY_FILE: /secrets/strata-key
+      COMFY_CONTAINER: comfyui
+      HOST_MODELS_ROOT: /srv/ai-host/models
+      LORA_IMAGE: ai-host/lora-converter:local
+    volumes:
+      - ./data:/data
+      - /srv/ai-host/models:/models
+      - /srv/ai-host/projects/llm/models.ini:/config/models.ini
+      - /srv/ai-host/data/llm/api-keys:/secrets/api-keys:ro
+      - ${HF_TOKEN_PATH:-/srv/ai-host/data/hf-token}:/secrets/hf-token:ro
+      - /srv/ai-host/data/strata/api-key:/secrets/strata-key:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [utility]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ai-net
+
+networks:
+  ai-net:
+    external: true
+    name: ai-net

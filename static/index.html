@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="dsh-design" content="web">
+  <title>Пульт AI-host</title>
+  <link rel="stylesheet" href="tokens.css?v=20261217a">
+  <link rel="stylesheet" href="app.css?v=20261217a">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-models" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M21 21v-5h-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-engines" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4"/><path d="M15 2v4"/><path d="M9 18v4"/><path d="M15 18v4"/><path d="M2 9h4"/><path d="M2 15h4"/><path d="M18 9h4"/><path d="M18 15h4"/></symbol>
+    <symbol id="i-lora" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+  </svg>
+
+  <div id="boot" class="boot">Загрузка…</div>
+
+  <section id="login-view" class="login hidden" aria-label="Вход">
+    <form id="login-form" class="login-card" novalidate>
+      <div class="login-brand"><span class="brand-mark">AI</span><span>AI-host</span></div>
+      <h1>Пульт моделей</h1>
+      <p class="muted">Введите пароль администратора пульта.</p>
+      <label class="field">
+        <span>Пароль</span>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="form-error hidden"></p>
+      <button class="btn btn-primary btn-block" type="submit">Войти</button>
+      <p class="login-hint">Сервер выдаёт пароль при первом запуске:<br><code>data/initial_admin_password.txt</code></p>
+    </form>
+  </section>
+
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">AI</span>
+        <div>
+          <div class="brand-title">AI-host</div>
+          <div class="brand-sub">пульт моделей</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Разделы">
+        <button class="nav-item is-active" type="button" data-view="models">
+          <svg class="icon"><use href="#i-models"></use></svg><span>Модели</span>
+        </button>
+        <button class="nav-item" type="button" data-view="download">
+          <svg class="icon"><use href="#i-download"></use></svg><span>Скачать</span>
+        </button>
+        <button class="nav-item" type="button" data-view="engines">
+          <svg class="icon"><use href="#i-engines"></use></svg><span>Движки</span>
+        </button>
+        <button class="nav-item" type="button" data-view="lora">
+          <svg class="icon"><use href="#i-lora"></use></svg><span>LoRA</span>
+        </button>
+        <button class="nav-item" type="button" data-view="keys">
+          <svg class="icon"><use href="#i-key"></use></svg><span>API и ключи</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="engine-status" id="engine-status">
+          <span class="dot" id="engine-dot"></span><span id="engine-status-text">Проверяю движок…</span>
+        </div>
+        <a class="sidebar-link" id="chat-link" href="/" target="_blank" rel="noopener" aria-label="Чат Open WebUI" title="Чат Open WebUI">
+          <svg class="icon"><use href="#i-chat"></use></svg><span>Чат Open WebUI</span><svg class="icon icon-end"><use href="#i-external"></use></svg>
+        </a>
+        <button class="sidebar-link" id="logout-btn" type="button" aria-label="Выйти" title="Выйти">
+          <svg class="icon"><use href="#i-logout"></use></svg><span>Выйти</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-heading">
+          <h1 id="view-title">Модели</h1>
+          <p id="view-sub" class="muted">Движок llama.cpp · одна модель в видеопамяти</p>
+        </div>
+        <div class="gpu-card" id="gpu-card">
+          <div class="gpu-head">
+            <span class="eyebrow">Видеопамять</span>
+            <span class="num gpu-value" id="gpu-value">—</span>
+          </div>
+          <div class="meter" role="meter" aria-label="Занятая видеопамять" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gpu-meter">
+            <span id="gpu-fill"></span>
+          </div>
+          <div class="gpu-meta">
+            <span id="gpu-name">GPU</span>
+            <span id="gpu-temp" class="num"></span>
+          </div>
+        </div>
+      </header>
+
+      <p class="notice hidden" role="status" id="stale">Нет связи с пультом. Показаны последние данные. Повторяю запрос…</p>
+      <div id="op-banner" class="op-banner hidden" role="status">
+        <svg class="icon"><use href="#i-refresh"></use></svg>
+        <span id="op-banner-text"></span>
+        <button class="icon-btn op-dismiss hidden" id="op-dismiss" type="button" aria-label="Скрыть">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <section id="view-models" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Библиотека</h2>
+            <p class="muted" id="models-note">Загружай нужный режим — остальные останутся на диске.</p>
+          </div>
+          <button class="btn btn-primary" id="goto-download" type="button">
+            <svg class="icon"><use href="#i-plus"></use></svg><span>Скачать модель</span>
+          </button>
+        </div>
+        <div id="models-grid" class="library"></div>
+        <div id="models-empty" class="empty hidden">
+          <div class="empty-icon"><svg class="icon"><use href="#i-models"></use></svg></div>
+          <h3>Моделей пока нет</h3>
+          <p class="muted">Скачай GGUF с Hugging Face — он появится здесь и в чате.</p>
+          <button class="btn btn-primary" id="empty-download" type="button">Скачать модель</button>
+        </div>
+      </section>
+
+      <section id="view-download" class="view hidden">
+        <div id="download-lock" class="notice hidden"></div>
+        <div class="panel-card search-card">
+          <div class="section-head compact">
+            <div>
+              <h2>Скачать с Hugging Face</h2>
+              <p class="muted">Введи название или ссылку на репозиторий с GGUF.</p>
+            </div>
+          </div>
+          <form id="hf-search-form" class="search-row" role="search">
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input id="hf-query" type="search" placeholder="Например: unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF" autocomplete="off" spellcheck="false">
+            </div>
+            <button class="btn btn-primary" type="submit">Найти</button>
+          </form>
+          <div class="filter-row" aria-label="Фильтры поиска">
+            <label class="filter-field">Сортировка
+              <select id="hf-sort">
+                <option value="downloads">по загрузкам</option>
+                <option value="date">по дате обновления</option>
+                <option value="name">по названию</option>
+              </select>
+            </label>
+            <label class="filter-field">Минимум загрузок
+              <select id="hf-min-downloads">
+                <option value="0">любое количество</option>
+                <option value="1000">от 1 000</option>
+                <option value="10000">от 10 000</option>
+                <option value="100000">от 100 000</option>
+              </select>
+            </label>
+            <label class="filter-check"><input type="checkbox" id="hf-fit-only"><span>Веса помещаются в GPU</span></label>
+            <label class="filter-check"><input type="checkbox" id="hf-vision-only"><span>Только со зрением (mmproj)</span></label>
+          </div>
+          <p class="form-hint">Фильтр сравнивает размер весов с общей памятью GPU. Открой модель для оценки с контекстом и зрением.</p>
+          <p id="hf-search-status" class="form-hint hidden"></p>
+          <div id="hf-results" class="hf-results"></div>
+        </div>
+        <div id="hf-detail"></div>
+        <div class="panel-card" id="downloads-section">
+          <div class="section-head compact">
+            <div>
+              <h2>Загрузки</h2>
+              <p class="muted">Файлы лягут в <code class="code-inline">/srv/ai-host/models/llm</code>.</p>
+            </div>
+          </div>
+          <div id="downloads-list" class="job-list"></div>
+          <p id="downloads-empty" class="muted small">Активных загрузок нет.</p>
+        </div>
+      </section>
+
+      <section id="view-engines" class="view hidden">
+        <div class="section-head">
+          <div>
+            <h2>Движки</h2>
+            <p class="muted">Оба установлены на сервере и используют одну видеокарту — в работе всегда только один.</p>
+          </div>
+        </div>
+
+        <div class="panel-card engine-card" data-engine-card="llamacpp">
+          <div class="engine-head">
+            <div>
+              <h2>llama.cpp</h2>
+              <p class="engine-role">основной · быстрее · LoRA и развесовка</p>
+            </div>
+            <span class="status" id="engine-status-llamacpp"></span>
+          </div>
+          <p>Главный движок сервера. Работает с GGUF-моделями, тремя режимами Qwen4, LoRA-адаптерами и ручной развесовкой памяти. На нашей RTX 2080 Ti он быстрее Strata.</p>
+          <ul class="engine-facts">
+            <li>Три режима Qwen4: быстрый 81 920, 256k и 1M.</li>
+            <li>Можно менять слои на GPU, экспертов MoE на CPU, контекст и KV-кэш.</li>
+            <li>Быстрый режим — около 80 токенов/с.</li>
+          </ul>
+          <div class="engine-actions">
+            <button class="btn btn-primary" type="button" id="engine-switch-llamacpp" data-switch-engine="llamacpp">Переключиться на llama.cpp</button>
+          </div>
+        </div>
+
+        <div class="panel-card engine-card" data-engine-card="strata">
+          <div class="engine-head">
+            <div>
+              <h2>Strata</h2>
+              <p class="engine-role">запасной · одна модель · медленнее</p>
+            </div>
+            <span class="status" id="engine-status-strata"></span>
+          </div>
+          <p>Запасной движок для больших MoE-моделей. Сейчас в нём подготовлена одна модель Qwen4 Balanced с контекстом 98 304 токена. На нашей модели он медленнее llama.cpp (около 72 токенов/с) и держит только один запрос за раз.</p>
+          <ul class="engine-facts">
+            <li>Одна готовая модель: Qwen4-35B-A3B Balanced, контекст 98 304.</li>
+            <li>Для запуска останавливает llama.cpp и ComfyUI (генерацию картинок); при возврате к llama.cpp они запустятся снова.</li>
+            <li>LoRA и ручная развесовка в пульте для Strata недоступны. Ключи и адрес <code>/v1</code> остаются те же.</li>
+          </ul>
+          <div class="engine-actions">
+            <button class="btn btn-secondary" type="button" id="engine-switch-strata" data-switch-engine="strata">Переключиться на Strata</button>
+          </div>
+        </div>
+
+        <p class="form-hint" id="engine-comfy-note"></p>
+        <p class="form-hint">После переключения обнови страницу Open WebUI: список моделей в чате изменится. Текущий диалог продолжит работать, но модель придётся выбрать заново.</p>
+
+        <details class="panel-card engine-extra">
+          <summary>Другие движки — почему не они?</summary>
+          <p><strong>Ollama</strong> — простая обёртка для запуска моделей: удобно ставить и переключать, но меньше контроля над памятью и MoE. Не установлена.</p>
+          <p><strong>vLLM</strong> — серверный движок для многих одновременных запросов и FP16/FP8-моделей. Для 22 ГБ Turing и 33-ГБ MoE-модели он неудобен. Не установлен.</p>
+          <p><strong>LM Studio</strong> — настольная программа с графическим интерфейсом, а не общий сервер. Не установлена.</p>
+          <p><strong>LocalAI</strong> — большая платформа с кучей бэкендов; мы её пробовали, для твоей задачи она слишком тяжёлая. Удалена.</p>
+        </details>
+      </section>
+
+      <section id="view-lora" class="view hidden">
+        <div class="section-head">
+          <div>
+            <h2>LoRA-адаптеры</h2>
+            <p class="muted">Маленькие надстройки к базовой модели: стиль, формат ответов, поведение.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <p><strong>LoRA — это не отдельная модель.</strong> Она работает только вместе с базовой моделью, для которой обучена: «база + адаптер». Меняет стиль или поведение (например, формат ответов или манеру речи), но не заменяет знания.</p>
+          <p class="form-hint">В пульте можно скачать готовый <strong>GGUF-адаптер</strong> или обычный <strong>PEFT-адаптер</strong> (<code>adapter_config.json</code> + <code>adapter_model.safetensors</code>) — его я сконвертирую в GGUF. LoRA работают только с движком <strong>llama.cpp</strong>; для Strata они не подходят.</p>
+          <p class="form-hint">Привязать адаптер: «Модели» → «Настроить» → раздел «LoRA». После изменения движок перезапустится. Если LoRA от другой базовой модели, загрузка модели упадёт — это нормальная защита, проверь базу.</p>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head compact">
+            <div>
+              <h2>Установить LoRA</h2>
+              <p class="muted">Вставь репозиторий Hugging Face — покажу, что там есть.</p>
+            </div>
+          </div>
+          <form id="lora-inspect-form" class="search-row">
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input id="lora-repo" type="text" placeholder="Например: unsloth/Qwen4-35B-A3B-LoRA" autocomplete="off" spellcheck="false">
+            </div>
+            <button class="btn btn-primary" type="submit">Посмотреть файлы</button>
+          </form>
+          <p id="lora-inspect-status" class="form-hint hidden"></p>
+          <div id="lora-inspect-results" class="lora-results"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head compact">
+            <div>
+              <h2>Установленные LoRA</h2>
+              <p class="muted">Готовые адаптеры, которые можно привязать к модели.</p>
+            </div>
+          </div>
+          <div id="loras-list" class="keys-list"></div>
+          <p id="loras-empty" class="muted small">LoRA пока нет.</p>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head compact">
+            <div>
+              <h2>Установка</h2>
+              <p class="muted">Скачивание и конвертация адаптеров.</p>
+            </div>
+          </div>
+          <div id="lora-jobs-list" class="job-list"></div>
+          <p id="lora-jobs-empty" class="muted small">Активных установок нет.</p>
+        </div>
+      </section>
+
+      <section id="view-keys" class="view hidden">
+        <section class="panel-card traffic" aria-label="Использование API" id="usage"></section>
+        <div class="panel-card keys-top">
+          <div class="section-head compact">
+            <div>
+              <h2>Доступ к API</h2>
+              <p class="muted">Для каждого приложения создай отдельный ключ. Все ключи имеют доступ ко всем моделям активного движка.</p>
+            </div>
+          </div>
+          <div class="api-line">
+            <code id="api-url">—</code>
+            <button class="icon-btn" id="copy-api-url" type="button" aria-label="Скопировать адрес API" title="Скопировать адрес API">
+              <svg class="icon"><use href="#i-copy"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Новый ключ</h2>
+          <form id="key-form" class="search-row">
+            <div class="input-wrap">
+              <svg class="icon"><use href="#i-key"></use></svg>
+              <input id="key-name" type="text" aria-label="Название ключа" required placeholder="Название приложения" maxlength="60" autocomplete="off">
+            </div>
+            <label class="quota-input">Запросов в сутки
+              <input id="key-limit" type="number" min="0" max="10000000" step="1" placeholder="Без лимита">
+            </label>
+            <button class="btn btn-primary" type="submit">Создать ключ</button>
+          </form>
+          <div id="new-key-box" class="new-key hidden">
+            <div class="new-key-head">
+              <div>
+                <strong>Ключ создан</strong>
+                <span class="muted">Скопируй сейчас — больше он не покажется.</span>
+              </div>
+              <button class="icon-btn" id="copy-new-key" type="button" aria-label="Скопировать новый ключ" title="Скопировать ключ">
+                <svg class="icon"><use href="#i-copy"></use></svg>
+              </button>
+            </div>
+            <code id="new-key-value" class="key-value"></code>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-head compact">
+            <div><h2>Ключи</h2><p class="muted">Счётчики обнуляются в полночь по Москве. Лимит можно изменить без замены ключа.</p></div>
+          </div>
+          <div id="keys-list" class="keys-list"></div>
+          <p id="keys-empty" class="muted small">Ключей пока нет.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <noscript><p class="noscript">Для работы пульта включи JavaScript.</p></noscript>
+  <script src="app.js?v=20261217a"></script>
+</body>
+</html>

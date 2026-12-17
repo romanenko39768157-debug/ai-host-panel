@@ -1,0 +1,44 @@
+# Disposable CPU lab. Never attach the Docker socket or production data here.
+services:
+  engine:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:bb30a85b3f1963cb1b731c0dc989a6762a5e9cfbb19005796aa0ee9cd8e01ba1
+    command: ["--host", "0.0.0.0", "--port", "8080", "--models-preset", "/config/models.ini", "--models-max", "1", "--threads", "2"]
+    volumes:
+      - ./demo/models.ini:/config/models.ini:ro
+      - ./.lab/models:/models:ro
+    networks: [lab]
+    cpus: 2
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  panel:
+    build: .
+    ports:
+      - "127.0.0.1:${PANEL_LAB_PORT:-18010}:8000"
+    environment:
+      LLM_ROUTER_URL: http://engine:8080
+      PANEL_COOKIE_SECURE: "0"
+      PANEL_DATA: /data
+      MODELS_INI: /config/models.ini
+      MODELS_ROOT: /models
+      PANEL_LAB: "1"
+    volumes:
+      - lab-data:/data
+      - ./demo/models.ini:/config/models.ini:ro
+      - ./.lab/models:/models:ro
+    networks: [lab]
+    depends_on:
+      engine:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+networks:
+  lab: {}
+volumes:
+  lab-data: {}
